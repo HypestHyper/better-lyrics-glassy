@@ -3938,6 +3938,25 @@ function skipLayoutSwitchAnimations() {
 PHONE_LAYOUT_QUERY.addEventListener('change', skipLayoutSwitchAnimations);
 FLOATING_PLAYER_QUERY.addEventListener('change', skipLayoutSwitchAnimations);
 
+const QUEUE_ROW_CONTROLS = [
+  'a',
+  'button',
+  'ytmusic-play-button-renderer',
+  'ytmusic-menu-renderer',
+  'tp-yt-paper-checkbox',
+  'yt-checkbox-renderer',
+  '.ytmusic-reorder-handle',
+].join(', ');
+
+// YTM's desktop queue only plays from the cover; make the rest of the row do the same.
+document.addEventListener('click', (event) => {
+  if (!(event.target instanceof Element) || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const row = event.target.closest('ytmusic-player-queue-item');
+  if (!row || row.hasAttribute('selected')) return;
+  if (event.target.closest(QUEUE_ROW_CONTROLS)) return;
+  row.querySelector('ytmusic-play-button-renderer')?.click();
+});
+
 let nankillPlayerBarVersionInstalled = false;
 
 // Keep this contract in sync with fix.js findBar(): the new bar wins when both exist.
