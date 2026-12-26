@@ -3874,6 +3874,26 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
   }
 }
 
+/* Slim and tall: the whole cover above the controls, instead of a strip of it blown up to the window's height */
+@media (max-width: 299px) and (max-aspect-ratio: 11/20) {
+  ytmusic-player-page[is-mweb-modernization-enabled][player-page-ui-state="FULL_PLAYER_VIEW"]:not([player-fullscreened], [player-ui-state="MINIPLAYER"]):not([blyrics-dfs]) {
+    & #music-player-wrapper {
+      inset: max(32px, 50vh - 50vw - 64px) 12px auto !important;
+      width: auto !important;
+      height: calc(100vw - 24px) !important;
+    }
+    & #player.ytmusic-player-page {
+      border-radius: 10px !important;
+    }
+    & #main-panel::after {
+      display: none;
+    }
+    & #player-controls.ytmusic-player-page {
+      inset: calc(max(32px, 50vh - 50vw - 64px) + 100vw - 12px) 12px auto !important;
+    }
+  }
+}
+
 /* Wide: artwork beside the controls */
 @media (max-width: 615px) and (max-height: 480px) and (min-aspect-ratio: 3/2) {
   ytmusic-player-page[player-page-ui-state="FULL_PLAYER_VIEW"] {
@@ -3893,6 +3913,21 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
   ytmusic-player-page[player-page-ui-state="FULL_PLAYER_VIEW"] #player-controls.ytmusic-player-page {
     inset: calc(50% + var(--glassy-title-strip) / 2) 12px auto calc(var(--glassy-float-art) + 24px) !important;
     transform: translateY(-50%) !important;
+  }
+}
+
+/* The buttons stay together instead of spreading over the width */
+@media (max-width: 615px) {
+  ytmusic-player-controls .controls {
+    width: 100%;
+    max-width: 400px;
+    margin-inline: auto !important;
+  }
+}
+@media (max-width: 615px) and (max-height: 480px) and (min-aspect-ratio: 3/2) {
+  ytmusic-player-controls .controls {
+    max-width: 280px;
+    margin-left: 0 !important;
   }
 }
 
@@ -3979,7 +4014,7 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
     --glassy-float-art: min(100vh - 16px, 30vw);
   }
 }
-@media (max-width: 615px) and (max-height: 99px) {
+@media (max-width: 615px) and (max-height: 109px) {
   ytmusic-player-controls .byline-wrapper {
     display: none !important;
   }
@@ -3990,7 +4025,7 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
     padding: 0 !important;
   }
 }
-@media (max-width: 199px) and (min-aspect-ratio: 3/2) {
+@media (max-width: 239px) and (min-aspect-ratio: 3/2) {
   ytmusic-player-controls .controls .previous-button {
     display: none !important;
   }
