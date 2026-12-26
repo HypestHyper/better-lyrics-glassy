@@ -3008,6 +3008,43 @@ ytmusic-player[player-ui-state="FULLSCREEN"] .top-row-buttons,
 /* ============================================== */
 /* SCROLLBAR, TOP BAR & PLAYER BAR                */
 /* ============================================== */
+/* Page scrollbar: no reserved space; a thin thumb (script below) shows on scroll or edge hover */
+ytmusic-app-layout#layout {
+  --ytmusic-scrollbar-width: 0px !important;
+  scrollbar-width: none !important;
+}
+ytmusic-app-layout#layout > #content {
+  scrollbar-width: none !important;
+}
+#glassy-scroll-thumb {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 4;
+  box-sizing: border-box;
+  width: 10px;
+  border: solid transparent;
+  border-width: 0 3px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.55) padding-box;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, border-width 0.15s;
+}
+/* The script moves it ten times a second and this glides in between, which costs far less than moving it on every frame */
+#glassy-scroll-thumb.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.2s, border-width 0.15s, transform 0.12s linear;
+}
+#glassy-scroll-thumb.dragging {
+  transition: none;
+}
+#glassy-scroll-thumb:is(:hover, .dragging) {
+  border-width: 0 2px;
+  background-color: rgba(255, 255, 255, 0.8);
+}
+
 /* Title bar pills end where the page starts, clear of the search bar and mini player */
 #ytmd-title-bar-main-panel,
 #ytmd-title-bar-main-panel ~ [data-fullscreen] {
@@ -4133,6 +4170,87 @@ function skipLayoutSwitchAnimations() {
 
 PHONE_LAYOUT_QUERY.addEventListener('change', skipLayoutSwitchAnimations);
 FLOATING_PLAYER_QUERY.addEventListener('change', skipLayoutSwitchAnimations);
+
+// Page scrollbar. Chromium's overlay one cannot stop below the blurred top bar.
+const scrollThumb = document.createElement('div');
+scrollThumb.id = 'glassy-scroll-thumb';
+let scrollThumbTimer = 0;
+let scrollThumbDrag = null;
+let scrollPerThumbPixel = 1;
+
+// YTM's newer layout scrolls #content instead of the whole layout.
+function getPageScroller() {
+  const layout = document.getElementById('layout');
+  return layout?.hasAttribute('is-contained-content-layout-enabled') ? layout.querySelector(':scope > #content') : layout;
+}
+
+function placeScrollThumb() {
+  const layout = document.getElementById('layout');
+  const scroller = getPageScroller();
+  const range = scroller ? scroller.scrollHeight - scroller.clientHeight : 0;
+  if (range <= 0 || layout.hasAttribute('player-page-open')) return false;
+
+  const navBar = layout.querySelector(':scope > ytmusic-nav-bar');
+  const playerBar = layout.hasAttribute('player-visible') && layout.querySelector(':scope > [slot="player-bar"]');
+  const top = (navBar?.getBoundingClientRect().bottom ?? 0) + 4;
+  const track = (playerBar ? playerBar.getBoundingClientRect().top : window.innerHeight) - 4 - top;
+  const height = Math.max(32, (track * scroller.clientHeight) / scroller.scrollHeight);
+  const travel = Math.max(1, track - height);
+  scrollPerThumbPixel = range / travel;
+  scrollThumb.style.height = `${height}px`;
+  scrollThumb.style.transform = `translateY(${top + scroller.scrollTop / scrollPerThumbPixel}px)`;
+  return true;
+}
+
+function showScrollThumb() {
+  const visible = placeScrollThumb();
+  if (visible && !scrollThumb.classList.contains('visible')) {
+    if (!scrollThumb.isConnected) document.body.append(scrollThumb);
+    // Start at the right place instead of gliding over from the last one
+    scrollThumb.getBoundingClientRect();
+  }
+  scrollThumb.classList.toggle('visible', visible);
+
+  clearTimeout(scrollThumbTimer);
+  scrollThumbTimer = setTimeout(() => {
+    if (!scrollThumbDrag && !scrollThumb.matches(':hover')) scrollThumb.classList.remove('visible');
+  }, 900);
+}
+
+// At most ten times a second: reading the scroll position on every frame is slow.
+let pageScrollTimer = 0;
+document.addEventListener('scroll', (event) => {
+  if (pageScrollTimer || event.target !== getPageScroller()) return;
+  pageScrollTimer = setTimeout(() => {
+    pageScrollTimer = 0;
+    onPageScroll();
+  }, 100);
+}, { capture: true, passive: true });
+
+function onPageScroll() {
+  showScrollThumb();
+}
+document.addEventListener('mousemove', (event) => {
+  if (window.innerWidth - event.clientX <= 14) showScrollThumb();
+}, { passive: true });
+scrollThumb.addEventListener('mouseleave', () => showScrollThumb());
+scrollThumb.addEventListener('pointerdown', (event) => {
+  if (event.button !== 0) return;
+  event.preventDefault();
+  scrollThumbDrag = { y: event.clientY, scrollTop: getPageScroller().scrollTop };
+  scrollThumb.setPointerCapture(event.pointerId);
+  scrollThumb.classList.add('dragging');
+});
+scrollThumb.addEventListener('pointermove', (event) => {
+  if (!scrollThumbDrag) return;
+  getPageScroller().scrollTop =
+    scrollThumbDrag.scrollTop + (event.clientY - scrollThumbDrag.y) * scrollPerThumbPixel;
+});
+scrollThumb.addEventListener('lostpointercapture', () => {
+  scrollThumbDrag = null;
+  scrollThumb.classList.remove('dragging');
+  showScrollThumb();
+});
 
 // YTM's volume slider lowers the volume on any sideways scroll. Read right as up and left as down.
 document.addEventListener('wheel', (event) => {
