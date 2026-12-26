@@ -3447,6 +3447,286 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
     margin-inline: 0.75rem !important;
   }
 }
+
+/* ============================================== */
+/* 14. FLOATING PLAYER (SMALL WINDOWS)            */
+/* ============================================== */
+/* Only the current song */
+@media (max-width: 615px) and (max-height: 480px), (max-width: 299px) {
+  html:not(:hover) #ytmd-title-bar-main-panel,
+  html:not(:hover) #ytmd-title-bar-main-panel ~ [data-fullscreen] {
+    opacity: 0;
+  }
+  ytmusic-app-layout[player-page-open] > ytmusic-nav-bar {
+    display: none;
+  }
+  ytmusic-app-layout[player-page-open] > ytmusic-player-page[slot="player-page"][is-mweb-modernization-enabled][player-page-ui-state="FULL_PLAYER_VIEW"]:not([player-fullscreened]) {
+    --glassy-page-top: 0px;
+    margin-top: 0 !important;
+    height: 100vh !important;
+  }
+  ytmusic-player-page[player-page-ui-state="FULL_PLAYER_VIEW"] {
+    & :is(#side-panel, #collapse-button, .context-menu-button, #av-id, .top-row-buttons, ytmusic-player-bar, ytmusic-miniplayer) {
+      display: none !important;
+    }
+    & #music-player-wrapper {
+      position: absolute !important;
+      inset: 0 !important;
+      height: auto !important;
+    }
+    & #player :is(#song-image, #song-video, #movie_player, .html5-video-container, video, #thumbnail, img) {
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      border-radius: 0 !important;
+      object-fit: cover !important;
+    }
+    & #main-panel::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(transparent 15%, rgba(0, 0, 0, 0.85) 75%);
+      pointer-events: none;
+    }
+    & #player-controls.ytmusic-player-page {
+      position: absolute !important;
+      inset: auto 16px 8px 16px !important;
+      width: auto !important;
+      margin: 0 !important;
+      z-index: 1;
+    }
+  }
+  ytmusic-player-page[is-mweb-modernization-enabled][player-page-ui-state="FULL_PLAYER_VIEW"]:not([player-fullscreened], [player-ui-state="MINIPLAYER"]):not([blyrics-dfs]) #player.ytmusic-player-page {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+    margin: 0 !important;
+    transform: none !important;
+    border-radius: 0 !important;
+  }
+  ytmusic-player-controls .play-pause-button-wrapper {
+    flex-shrink: 0;
+  }
+}
+
+/* Wide: artwork beside the controls */
+@media (max-width: 615px) and (max-height: 480px) and (min-aspect-ratio: 3/2) {
+  ytmusic-player-page[player-page-ui-state="FULL_PLAYER_VIEW"] {
+    --glassy-float-art: min(100vh - var(--glassy-title-strip) - 20px, 38vw);
+  }
+  ytmusic-player-page[player-page-ui-state="FULL_PLAYER_VIEW"] #music-player-wrapper {
+    inset: calc(50% + var(--glassy-title-strip) / 2 - var(--glassy-float-art) / 2) auto auto 10px !important;
+    width: var(--glassy-float-art) !important;
+    height: var(--glassy-float-art) !important;
+  }
+  ytmusic-player-page[is-mweb-modernization-enabled][player-page-ui-state="FULL_PLAYER_VIEW"]:not([player-fullscreened], [player-ui-state="MINIPLAYER"]):not([blyrics-dfs]) #player.ytmusic-player-page {
+    border-radius: 10px !important;
+  }
+  ytmusic-player-page[player-page-ui-state="FULL_PLAYER_VIEW"] #main-panel::after {
+    display: none;
+  }
+  ytmusic-player-page[player-page-ui-state="FULL_PLAYER_VIEW"] #player-controls.ytmusic-player-page {
+    inset: calc(50% + var(--glassy-title-strip) / 2) 12px auto calc(var(--glassy-float-art) + 24px) !important;
+    transform: translateY(-50%) !important;
+  }
+}
+
+/* Too low for everything: drop the seek bar, then shuffle and repeat */
+@media (max-width: 615px) and (max-height: 200px) {
+  ytmusic-player-controls .progress-bar-container {
+    display: none !important;
+  }
+  ytmusic-player-controls .controls {
+    height: 48px;
+  }
+  ytmusic-player-controls .play-pause-button-wrapper {
+    scale: 0.65;
+  }
+  ytmusic-player-controls .title {
+    font-size: 18px !important;
+    line-height: 1.3 !important;
+  }
+}
+@media (max-width: 480px) and (max-height: 480px) and (min-aspect-ratio: 3/2) {
+  ytmusic-player-controls .controls :is(.shuffle, .repeat) {
+    display: none !important;
+  }
+  ytmusic-player-controls .controls {
+    justify-content: space-evenly;
+  }
+}
+
+/* A bit higher: smaller controls, so nothing touches the edges */
+@media (max-width: 615px) and (min-height: 201px) and (max-height: 280px) {
+  ytmusic-player-controls .title {
+    font-size: 19px !important;
+    line-height: 1.3 !important;
+  }
+  ytmusic-player-controls .progress-bar-container {
+    height: 40px;
+  }
+  ytmusic-player-controls .controls {
+    height: 52px;
+  }
+  ytmusic-player-controls .play-pause-button-wrapper {
+    scale: 0.7;
+  }
+}
+@media (max-width: 615px) and (max-height: 240px) {
+  html:is([data-os="Windows"], [data-os="Macintosh"]) ytmusic-player-controls .progress-bar-container {
+    display: none !important;
+  }
+}
+
+/* Tiny: down to a 160x64 strip or a 160x160 square */
+@media (max-width: 299px), (max-width: 615px) and (max-height: 119px) {
+  ytmusic-player-controls .controls :is(.shuffle, .repeat),
+  ytmusic-player-controls .progress-bar-container {
+    display: none !important;
+  }
+  ytmusic-player-controls .controls {
+    height: 36px;
+    justify-content: space-evenly;
+  }
+  ytmusic-player-controls .controls :is(.previous-button, .next-button) {
+    width: 36px !important;
+    height: 36px !important;
+    padding: 0 !important;
+  }
+  ytmusic-player-controls .play-pause-button-wrapper {
+    margin: -18px !important;
+    scale: 0.5;
+  }
+  ytmusic-player-controls .title {
+    font-size: 16px !important;
+    font-weight: 800 !important;
+    line-height: 1.25 !important;
+  }
+  ytmusic-player-controls .byline {
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    line-height: 1.25 !important;
+    color: rgba(255, 255, 255, 0.85) !important;
+  }
+}
+@media (max-width: 615px) and (max-height: 119px) and (min-aspect-ratio: 3/2) {
+  ytmusic-player-page[player-page-ui-state="FULL_PLAYER_VIEW"] {
+    --glassy-float-art: min(100vh - 16px, 30vw);
+  }
+}
+@media (max-width: 615px) and (max-height: 99px) {
+  ytmusic-player-controls .byline-wrapper {
+    display: none !important;
+  }
+  ytmusic-player-controls .content-info-wrapper {
+    height: 20px !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}
+@media (max-width: 199px) and (min-aspect-ratio: 3/2) {
+  ytmusic-player-controls .controls .previous-button {
+    display: none !important;
+  }
+}
+
+/* 616px and wider, but low: give the search bar and sidebar space to the player */
+@media (min-width: 616px) and (max-height: 380px), (min-width: 616px) and (max-width: 935px) and (max-height: 480px) {
+  html ytmusic-app-layout[player-page-open]:not([player-fullscreened]) {
+    --ytmusic-nav-bar-height: 0px !important;
+    --ytmusic-guide-width: 0px !important;
+  }
+  ytmusic-app-layout[player-page-open]:not([player-fullscreened]) > :is(ytmusic-nav-bar, #nav-bar-background, #guide, #mini-guide, #mini-guide-background) {
+    display: none !important;
+  }
+}
+
+/* Lower still: the player bar becomes the whole window */
+@media (min-width: 616px) and (max-height: 260px) {
+  /* Shorter title bar pills, clear of the seek bar */
+  #ytmd-title-bar-main-panel,
+  #ytmd-title-bar-main-panel ~ [data-fullscreen] {
+    top: 2px !important;
+    height: 28px !important;
+  }
+  ytmusic-app-layout[player-visible]:not([player-fullscreened]) {
+    --ytmusic-player-bar-height: calc(100vh - var(--glassy-window-top) - 8px) !important;
+
+    & > :is(ytmusic-nav-bar, #nav-bar-background, #guide, #mini-guide, #mini-guide-background) {
+      display: none !important;
+    }
+    /* Hidden, not removed: the browse page carries the blurred cover background */
+    & > #content,
+    & > #content * {
+      visibility: hidden !important;
+    }
+    & > #content :is(#browse-page, #search-page)::before {
+      visibility: visible;
+    }
+    & > ytmusic-player-page > .content {
+      visibility: hidden;
+    }
+    & > [slot="player-bar"] :is(.thumbnail-image-wrapper, .ytmusicTrackInfoThumbnailWrapper),
+    & > [slot="player-bar"] :is(.thumbnail-image-wrapper img.image, .ytmusicTrackInfoThumbnail) {
+      display: block !important;
+      flex: none;
+      width: min(100vh - 72px, 96px) !important;
+      height: min(100vh - 72px, 96px) !important;
+      object-fit: cover;
+    }
+    & > ytmusic-miniplayer .ytmusicTrackInfoContentInfoWrapper {
+      margin-left: 12px;
+    }
+  }
+}
+
+/* As a strip: the bar fills the window and the title bar shows on hover */
+@media (min-width: 616px) and (max-height: 119px) {
+  html:not(:hover) #ytmd-title-bar-main-panel,
+  html:not(:hover) #ytmd-title-bar-main-panel ~ [data-fullscreen] {
+    opacity: 0;
+  }
+  ytmusic-app-layout[player-visible]:not([player-fullscreened]) {
+    --ytmusic-player-bar-height: 100vh !important;
+
+    & > [slot="player-bar"] :is(.thumbnail-image-wrapper, .ytmusicTrackInfoThumbnailWrapper),
+    & > [slot="player-bar"] :is(.thumbnail-image-wrapper img.image, .ytmusicTrackInfoThumbnail) {
+      width: calc(100vh - 24px) !important;
+      height: calc(100vh - 24px) !important;
+    }
+  }
+}
+
+/* Keep only the close button of the title bar, and the title clear of it */
+@media (max-width: 615px) and (max-height: 200px), (max-width: 299px), (min-width: 616px) and (max-height: 119px) {
+  html:not([data-os="Windows"], [data-os="Macintosh"]) #ytmd-title-bar-main-panel,
+  #ytmd-title-bar-main-panel ~ [data-fullscreen] button:not(:last-child) {
+    display: none !important;
+  }
+  #ytmd-title-bar-main-panel ~ [data-fullscreen] {
+    right: 4px !important;
+    height: 20px !important;
+    padding: 0 !important;
+  }
+  /* The drag strip would take clicks meant for the buttons below it */
+  html:not([data-os="Windows"], [data-os="Macintosh"]) [data-ytmd-drag-area] {
+    height: 22px !important;
+  }
+}
+@media (max-width: 615px) and (max-height: 200px) and (min-aspect-ratio: 3/2) {
+  ytmusic-player-controls .title {
+    margin-right: 18px !important;
+  }
+}
+@media (min-width: 616px) and (max-height: 99px) {
+  ytmusic-app-layout[player-visible]:not([player-fullscreened]) > [slot="player-bar"] {
+    box-sizing: border-box;
+    padding-right: 32px !important;
+  }
+}
 `;
 
 function ensureStyleAfterBlyrics(styleEl) {
@@ -3569,6 +3849,57 @@ PHONE_LAYOUT_QUERY.addEventListener('change', () => {
     if (++checks === 20) clearInterval(timer);
   }, 50);
 });
+
+// Same sizes as in "14. FLOATING PLAYER": nothing but the player fits there.
+const FLOATING_PLAYER_QUERY = window.matchMedia('(max-width: 615px) and (max-height: 480px), (max-width: 299px)');
+const NO_LYRICS_ROOM_QUERY = window.matchMedia('(max-width: 615px) and (max-height: 299px), (max-width: 299px)');
+
+// YTM A/B tests two player bars: ytmusic-player-bar, and ytmusic-miniplayer, which
+// has no toggle button and opens or closes the page when clicked anywhere.
+function clickPlayerBar(bar, legacySelector) {
+  if (bar?.matches('ytmusic-miniplayer')) bar.click();
+  else bar?.querySelector(legacySelector)?.click();
+}
+
+// True while the player page is open only because the window became floating.
+let openedByFloating = false;
+
+function openPlayerWhenFloating() {
+  if (!FLOATING_PLAYER_QUERY.matches) return;
+  const layout = document.querySelector('ytmusic-app-layout');
+  const page = document.querySelector('ytmusic-player-page');
+  if (!layout?.hasAttribute('player-visible') || !page) return;
+
+  if (!layout.hasAttribute('player-page-open')) {
+    openedByFloating = true;
+    clickPlayerBar(layout.querySelector(':scope > [slot="player-bar"]'), '.content-info-wrapper');
+  }
+  if (!NO_LYRICS_ROOM_QUERY.matches) return;
+
+  // Back from the lyrics/queue sheet to the player, once YTM has opened the page.
+  requestAnimationFrame(() => {
+    if (page.getAttribute('player-page-ui-state') === 'TABS_VIEW') {
+      clickPlayerBar(page.querySelector('ytmusic-player-bar, ytmusic-miniplayer'), '.content-info-wrapper');
+    }
+  });
+}
+
+// Growing the window again returns to the page that was open before.
+function closePlayerAfterFloating() {
+  if (FLOATING_PLAYER_QUERY.matches || !openedByFloating) return;
+  // Let YTM finish switching between its mobile and desktop layouts first.
+  setTimeout(() => {
+    if (FLOATING_PLAYER_QUERY.matches || !openedByFloating) return;
+    openedByFloating = false;
+    const layout = document.querySelector('ytmusic-app-layout');
+    if (!layout?.hasAttribute('player-page-open')) return;
+    clickPlayerBar(layout.querySelector(':scope > [slot="player-bar"]'), '.toggle-player-page-button');
+  }, 100);
+}
+
+FLOATING_PLAYER_QUERY.addEventListener('change', openPlayerWhenFloating);
+FLOATING_PLAYER_QUERY.addEventListener('change', closePlayerAfterFloating);
+NO_LYRICS_ROOM_QUERY.addEventListener('change', openPlayerWhenFloating);
 
 let nankillPlayerBarVersionInstalled = false;
 
