@@ -4165,8 +4165,7 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
 @media (min-width: 420px) and (max-width: 615px) and (max-height: 480px) and (min-aspect-ratio: 3/2) {
   ytmusic-player-page[player-page-ui-state="FULL_PLAYER_VIEW"] {
     --glassy-float-pad: 12px;
-    /* No wider than what leaves the buttons in the middle of the window */
-    --glassy-float-art: min(100vh - var(--glassy-title-strip) - 2 * var(--glassy-float-pad), 50vw - 94px);
+    --glassy-float-art: min(100vh - var(--glassy-title-strip) - 2 * var(--glassy-float-pad), 38vw);
 
     & #music-player-wrapper {
       left: 16px !important;
@@ -4216,9 +4215,10 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
   ytmusic-player-controls .controls {
     grid-area: controls;
     justify-content: space-between;
-    width: 132px;
+    width: 100%;
+    max-width: 220px;
     height: 44px;
-    margin: 0 0 0 calc(50vw - 94px - var(--glassy-float-art)) !important;
+    margin: 0 auto !important;
   }
   ytmusic-player-controls .controls :is(.shuffle, .previous-button, .next-button, .repeat) {
     width: 40px !important;
@@ -4232,13 +4232,7 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
     margin: -2px;
   }
   ytmusic-player-controls .controls :is(.shuffle, .repeat) {
-    position: absolute !important;
-    right: -8px;
-    bottom: 2px;
     display: block !important;
-  }
-  ytmusic-player-controls .controls .repeat {
-    right: 32px;
   }
   ytmusic-player-controls .play-pause-button-wrapper {
     margin: -14px !important;
@@ -4265,7 +4259,8 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
     height: 40px;
   }
 }
-/* As a strip: title above the buttons, or beside them over the seek bar */
+/* As a strip: title above the buttons, or beside them over the seek bar. The cover is small here,
+   so the buttons go in the middle of the window. */
 @media (min-width: 420px) and (max-width: 615px) and (max-height: 119px) {
   ytmusic-player-page[player-page-ui-state="FULL_PLAYER_VIEW"] #player-controls.ytmusic-player-page {
     grid-template: "info" minmax(0, 1fr) "controls" 40px / minmax(0, 1fr);
@@ -4273,6 +4268,10 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
   ytmusic-player-controls .progress-bar-container,
   ytmusic-player-controls .controls :is(.shuffle, .repeat) {
     display: none !important;
+  }
+  ytmusic-player-controls .controls {
+    width: 132px;
+    margin: 0 0 0 calc(50vw - 94px - var(--glassy-float-art)) !important;
   }
 }
 @media (min-width: 420px) and (max-width: 615px) and (max-height: 99px) {
@@ -4312,9 +4311,13 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
     grid-area: info;
   }
   ytmusic-player-controls .controls :is(.shuffle, .repeat) {
+    position: absolute !important;
     top: calc(50% - 28px);
-    bottom: auto;
+    right: -8px;
     display: block !important;
+  }
+  ytmusic-player-controls .controls .repeat {
+    right: 32px;
   }
 }
 @media (min-width: 520px) and (max-width: 615px) and (min-height: 72px) and (max-height: 119px) {
@@ -4346,7 +4349,7 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
 
 /* Lower still: the player bar becomes the whole window, taken apart into one grid like the phone layout
    just below 616px. Cover and title on the left, the rest on the right, the seek bar with its time below,
-   and the controls in the middle of the window whatever is beside them. */
+   and the controls in the middle of the window. */
 @media (min-width: 616px) and (max-height: 260px) {
   ytmusic-app-layout[player-visible]:not([player-fullscreened]) {
     --ytmusic-player-bar-height: calc(100vh - var(--glassy-window-top) - 8px) !important;
@@ -4486,8 +4489,8 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
     --glassy-card-controls: 240px;
   }
 }
-/* High enough for a card: the seek bar goes between title and controls */
-@media (min-width: 616px) and (min-height: 176px) and (max-height: 260px) {
+/* High enough for a card: the seek bar goes between title and controls, which are centered beside the big cover */
+@media (min-width: 616px) and (min-height: 160px) and (max-height: 260px) {
   ytmusic-app-layout[player-visible]:not([player-fullscreened]) > [slot="player-bar"] {
     --glassy-card-art: calc(var(--ytmusic-player-bar-height) - 16px);
     grid-template: "art info actions actions actions" minmax(0, 1fr) "art seek seek seek time" 20px "art . extras extras extras" 44px / var(--glassy-card-art) minmax(0, 1fr) auto auto auto !important;
@@ -4495,7 +4498,18 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
     padding: 0 16px 16px !important;
 
     & :is(.left-controls-buttons, .ytMusicMiniPlayerMiddleSection) {
-      grid-row: 3;
+      grid-area: 3 / 2 / 4 / -1;
+    }
+    & :is(.right-controls, .right-controls-buttons) {
+      position: static !important;
+    }
+    & .right-controls-buttons :is(.shuffle, .repeat) {
+      position: absolute !important;
+      bottom: 20px;
+      left: calc(50vw + var(--glassy-card-art) / 2 - 100px);
+    }
+    & .right-controls-buttons .repeat {
+      left: calc(50vw + var(--glassy-card-art) / 2 + 80px);
     }
     & :is(.content-info-wrapper, .ytmusicTrackInfoContentInfoWrapper) {
       max-width: none !important;
@@ -4506,7 +4520,7 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
     }
   }
 }
-@media (min-width: 760px) and (min-height: 176px) and (max-height: 260px), (min-width: 936px) and (max-height: 260px) {
+@media (min-width: 800px) and (min-height: 160px) and (max-height: 260px), (min-width: 936px) and (max-height: 260px) {
   ytmusic-app-layout:not([player-fullscreened]) > ytmusic-player-bar .volume-slider {
     display: flex !important;
     width: 88px;
