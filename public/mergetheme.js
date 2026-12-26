@@ -3035,6 +3035,76 @@ ytmusic-carousel-shelf-renderer {
   }
 }
 
+/* Narrow side margins: headings, chips, covers, songs, search box and avatar share the same two lines */
+ytmusic-app {
+  --glassy-side-margin: 32px;
+}
+@media (max-width: 935px) {
+  ytmusic-app {
+    --glassy-side-margin: 24px;
+  }
+}
+@media (max-width: 615px) {
+  ytmusic-app {
+    --glassy-side-margin: 16px;
+  }
+}
+@media (min-width: 616px) {
+  ytmusic-app {
+    --ytmusic-content-width: min(100vw - 2 * var(--glassy-side-margin) - var(--ytmusic-guide-width), 1478px) !important;
+  }
+  ytmusic-nav-bar .right-content.ytmusic-nav-bar {
+    right: 0 !important;
+    padding-right: calc((100vw - var(--ytmusic-guide-width) - var(--ytmusic-content-width)) / 2) !important;
+  }
+}
+@media (min-width: 936px) and (max-width: 1577px) {
+  ytmusic-nav-bar:not([is-search-page]) .center-content.ytmusic-nav-bar {
+    /* next to a collapsed sidebar it starts at 172px, clear of the logo */
+    padding-left: max(var(--glassy-side-margin), 172px - var(--ytmusic-guide-width)) !important;
+  }
+}
+/* YTM centers the page in windows this wide */
+@media (min-width: 1578px) {
+  ytmusic-nav-bar:not([is-search-page]) .center-content.ytmusic-nav-bar {
+    padding-left: max(0px, 172px - var(--ytmusic-guide-width) - (100vw - var(--ytmusic-guide-width) - var(--ytmusic-content-width)) / 2) !important;
+  }
+}
+/* Rows come to rest in line with their heading, never with a cover inside the fade.
+   Not in the Related tab or on album pages: rows sit in a narrower column there. */
+ytmusic-carousel-shelf-renderer:not(ytmusic-player-page *, ytmusic-two-column-browse-results-renderer *) {
+  padding-inline: 0 !important;
+
+  & ytmusic-carousel:not([fullbleed-style="MUSIC_CAROUSEL_SHELF_FULLBLEED_STYLE_CONTENT_NOT_INSET"]) {
+    --ytmusic-carousel-content-inset: var(--glassy-side-margin) !important;
+  }
+  & #items.ytmusic-carousel {
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--glassy-side-margin);
+
+    & > * {
+      scroll-snap-align: start;
+    }
+    & > :last-child {
+      scroll-snap-align: end;
+    }
+    /* Songs have 20px of padding of their own */
+    & > ytmusic-responsive-list-item-renderer {
+      scroll-margin-left: calc(-1 * min(20px, var(--glassy-side-margin)));
+    }
+    /* Reach into the margin, so covers fade out there and not while fully in view */
+    @media (min-width: 936px) {
+      box-sizing: content-box;
+      padding-inline: var(--glassy-side-margin);
+      width: var(--ytmusic-content-width) !important;
+
+      & > ytmusic-responsive-list-item-renderer {
+        left: -20px;
+      }
+    }
+  }
+}
+
 /* ============================================== */
 /* 11. TOP BAR, MENU & PLAYER BAR, NARROW WINDOWS */
 /* ============================================== */
@@ -3047,7 +3117,7 @@ ytmusic-carousel-shelf-renderer {
   ytmusic-nav-bar[is-search-page] .center-content.ytmusic-nav-bar {
     width: 100% !important;
     margin-left: 0 !important;
-    padding-left: 24px !important;
+    padding-left: var(--glassy-side-margin) !important;
   }
 }
 
