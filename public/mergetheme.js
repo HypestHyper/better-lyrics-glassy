@@ -208,13 +208,18 @@ ytmusic-search-box #suggestion-list ytmusic-search-suggestions-section,
 body {
   background-color: transparent !important;
 }
+/* The shaders extension sets a still of the animated cover, which can be other artwork than YouTube Music's */
+ytmusic-player-page:not([video-mode], [blyrics-video-mode]) ~ [slot="player-bar"] :is(.thumbnail-image-wrapper .image, .mweb-thumbnail-image-wrapper .thumbnail, .ytmusicTrackInfoThumbnail),
+ytmusic-player-page:not([video-mode], [blyrics-video-mode]) :is(#song-image img, ytmusic-player-bar .image, ytmusic-player-bar .thumbnail, ytmusic-player-queue-item[selected] .thumbnail img) {
+  content: var(--bls-animated-cover);
+}
 #browse-page::before,
 #search-page::before {
   content: "";
   position: fixed;
   inset: 0;
   height: 120vh;
-  background: var(--blyrics-background-img);
+  background: var(--bls-animated-cover, var(--blyrics-background-img));
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -4429,7 +4434,7 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
     }
     /* The bar's own image is only 60px */
     & :is(.thumbnail-image-wrapper img.image, .ytmusicTrackInfoThumbnail) {
-      content: var(--blyrics-background-img);
+      content: var(--bls-animated-cover, var(--blyrics-background-img));
     }
     & :is(.content-info-wrapper, .ytmusicTrackInfoContentInfoWrapper) {
       grid-area: info;
