@@ -3113,6 +3113,66 @@ ytmusic-app-layout:not([player-page-open]) > ytmusic-nav-bar.glassy-nav-hidden {
   height: 28px !important;
 }
 
+/* Player bar: the top bar's gradual blur, upside down. #player-bar-background draws it for the whole bar.
+   Not with Transparent Player, for the same reason. */
+@media (min-width: 616px) {
+  html:not(.glassy-transparent-player) ytmusic-app-layout:not([player-ui-state="PLAYER_PAGE_OPEN"]) > #player-bar-background.ytmusic-app-layout {
+    top: auto !important;
+    bottom: 0 !important;
+    height: calc(var(--ytmusic-player-bar-height) + 40px) !important;
+    backdrop-filter: none !important;
+    animation-fill-mode: backwards !important;
+    will-change: auto !important;
+    view-transition-name: none !important;
+    pointer-events: none;
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+    &::before {
+      backdrop-filter: blur(5px);
+      mask-image: linear-gradient(to top, black 60%, rgba(0, 0, 0, 0.7) 75%, rgba(0, 0, 0, 0.25) 90%, transparent);
+    }
+    &::after {
+      backdrop-filter: blur(32px);
+      mask-image: linear-gradient(to top, black 50%, rgba(0, 0, 0, 0.75) 62%, rgba(0, 0, 0, 0.25) 78%, transparent 90%);
+    }
+  }
+  /* The popup below can only blur the page if the bar and its button group are not isolated,
+     not even by a finished opacity animation */
+  ytmusic-app-layout > ytmusic-player-bar.ytmusic-app {
+    backdrop-filter: none !important;
+    animation-fill-mode: backwards !important;
+
+    &,
+    & #right-controls {
+      view-transition-name: none !important;
+    }
+  }
+}
+
+/* Popup of the arrow (volume, repeat, shuffle): float it above the bar instead of covering the song menu */
+ytmusic-player-bar #expanding-menu {
+  inset: auto 12px calc(100% + 8px) auto !important;
+  padding: 6px 12px !important;
+  border-radius: 14px !important;
+  background: rgba(20, 20, 24, 0.45) !important;
+  backdrop-filter: blur(24px);
+  html.glassy-transparent-player & {
+    background: rgba(20, 20, 24, 0.94) !important;
+    backdrop-filter: none;
+  }
+  /* Lets the pointer cross the gap without closing it */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 100% 0 -24px;
+  }
+}
+
 /* Seek bar: YTM starts it at the window edge; inset both ends by 16px.
    The slider has its own 16px inner margin, so left: 0 puts the visible bar at 16px. */
 ytmusic-app-layout:not([player-fullscreened]) > ytmusic-player-bar #progress-bar.ytmusic-player-bar {
