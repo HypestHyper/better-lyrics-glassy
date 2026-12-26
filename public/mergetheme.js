@@ -4353,8 +4353,10 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
 @media (min-width: 616px) and (max-height: 260px) {
   ytmusic-app-layout[player-visible]:not([player-fullscreened]) {
     --ytmusic-player-bar-height: calc(100vh - var(--glassy-window-top) - 8px) !important;
+    --glassy-card-pad: 12px;
+    --glassy-card-art: calc(var(--ytmusic-player-bar-height) - 2 * var(--glassy-card-pad));
 
-    & > :is(ytmusic-nav-bar, #nav-bar-background, #guide, #mini-guide, #mini-guide-background) {
+    & > :is(ytmusic-nav-bar, #nav-bar-background, #guide, #mini-guide, #mini-guide-background, #player-bar-background) {
       display: none !important;
     }
     /* Hidden, not removed: the browse page carries the blurred cover background */
@@ -4365,12 +4367,50 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
     & > #content :is(#browse-page, #search-page)::before {
       visibility: visible;
     }
+    /* The player page's cover shows through in place of the bar's: it can be an animated one with other artwork */
+    & > ytmusic-player-page {
+      inset: 0 !important;
+      height: auto !important;
+      transform: none !important;
+      transition: none !important;
+      pointer-events: none;
+    }
     & > ytmusic-player-page > .content {
       visibility: hidden;
     }
+    /* Or they fade out over the bar */
+    & > ytmusic-player-page > .content :not(#song-image *) {
+      transition: none !important;
+    }
+    & > ytmusic-player-page #player.ytmusic-player-page {
+      position: fixed !important;
+      inset: auto auto var(--glassy-card-pad) 16px !important;
+      width: var(--glassy-card-art) !important;
+      height: var(--glassy-card-art) !important;
+      min-width: 0 !important;
+      min-height: 0 !important;
+      max-width: none !important;
+      max-height: none !important;
+      margin: 0 !important;
+      transform: none !important;
+      transition: none !important;
+      border-radius: 10px !important;
+    }
+    & > ytmusic-player-page #song-image {
+      visibility: visible;
+      pointer-events: none;
+    }
+    & > ytmusic-player-page #song-image :is(#thumbnail, img) {
+      inset: 0;
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover;
+    }
+    & > ytmusic-player-page:not([video-mode], [blyrics-video-mode]) ~ [slot="player-bar"] :is(.thumbnail-image-wrapper, .ytmusicTrackInfoThumbnailWrapper) {
+      opacity: 0;
+    }
   }
   ytmusic-app-layout[player-visible]:not([player-fullscreened]) > [slot="player-bar"] {
-    --glassy-card-art: calc(var(--ytmusic-player-bar-height) - 24px);
     box-sizing: border-box;
     --glassy-card-controls: 132px;
     grid-template: "art info actions extras extras" minmax(0, 1fr) "art seek seek seek time" 16px / var(--glassy-card-art) minmax(0, 1fr) auto auto auto !important;
@@ -4489,10 +4529,19 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
     --glassy-card-controls: 240px;
   }
 }
+/* Below that it still shows them while the player page is open, over the title */
+@media (min-width: 616px) and (max-width: 899px) and (max-height: 159px) {
+  ytmusic-app-layout[player-visible]:not([player-fullscreened]) > ytmusic-miniplayer .ytmusicPlayerControlsMainControls > :is(:first-child, :last-child) {
+    display: none !important;
+  }
+}
 /* High enough for a card: the seek bar goes between title and controls, which are centered beside the big cover */
 @media (min-width: 616px) and (min-height: 160px) and (max-height: 260px) {
+  ytmusic-app-layout[player-visible]:not([player-fullscreened]) {
+    --glassy-card-pad: 16px;
+    --glassy-card-art: calc(var(--ytmusic-player-bar-height) - var(--glassy-card-pad));
+  }
   ytmusic-app-layout[player-visible]:not([player-fullscreened]) > [slot="player-bar"] {
-    --glassy-card-art: calc(var(--ytmusic-player-bar-height) - 16px);
     grid-template: "art info actions actions actions" minmax(0, 1fr) "art seek seek seek time" 20px "art . extras extras extras" 44px / var(--glassy-card-art) minmax(0, 1fr) auto auto auto !important;
     column-gap: 16px !important;
     padding: 0 16px 16px !important;
@@ -4539,8 +4588,10 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
   }
 }
 @media (min-width: 616px) and (max-height: 99px) {
+  ytmusic-app-layout[player-visible]:not([player-fullscreened]) {
+    --glassy-card-pad: 8px;
+  }
   ytmusic-app-layout[player-visible]:not([player-fullscreened]) > [slot="player-bar"] {
-    --glassy-card-art: calc(100vh - 16px);
     padding-block: 8px !important;
   }
 }
