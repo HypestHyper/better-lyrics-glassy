@@ -239,12 +239,13 @@ ytmusic-miniplayer,
 }
 
 /* Tắt Blur KHI VÀ CHỈ KHI Player đang mở --- */
+/* Unobtrusive Player keeps the open page invisible after a song change; the bars still need their blur then. */
 /* Dùng #layout trực tiếp thay cho body:has(): tương đương vì player bar nằm trong
    #layout (xem rule ngay bên dưới), và tránh :has() neo ở body — Blink phải kiểm
    tra lại subject đó mỗi khi có bất kỳ thay đổi DOM nào trong trang. */
-#layout[player-ui-state="PLAYER_PAGE_OPEN"] ytmusic-player-bar,
-#layout[player-ui-state="PLAYER_PAGE_OPEN"] ytmusic-miniplayer,
-#layout[player-ui-state="PLAYER_PAGE_OPEN"] #player-bar-background {
+:where(body:not(.unobtrusive-player--did-play)) #layout[player-ui-state="PLAYER_PAGE_OPEN"] ytmusic-player-bar,
+:where(body:not(.unobtrusive-player--did-play)) #layout[player-ui-state="PLAYER_PAGE_OPEN"] ytmusic-miniplayer,
+:where(body:not(.unobtrusive-player--did-play)) #layout[player-ui-state="PLAYER_PAGE_OPEN"] #player-bar-background {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   background: transparent !important;
@@ -252,9 +253,9 @@ ytmusic-miniplayer,
   box-shadow: none !important;
 }
 
-#layout[player-ui-state="PLAYER_PAGE_OPEN"] #mini-guide-background,
-#layout[player-ui-state="PLAYER_PAGE_OPEN"] #nav-bar-background,
-#layout[player-ui-state="PLAYER_PAGE_OPEN"] #guide-wrapper {
+:where(body:not(.unobtrusive-player--did-play)) #layout[player-ui-state="PLAYER_PAGE_OPEN"] #mini-guide-background,
+:where(body:not(.unobtrusive-player--did-play)) #layout[player-ui-state="PLAYER_PAGE_OPEN"] #nav-bar-background,
+:where(body:not(.unobtrusive-player--did-play)) #layout[player-ui-state="PLAYER_PAGE_OPEN"] #guide-wrapper {
   backdrop-filter: none !important; 
   background: transparent !important;
   border: none !important;
