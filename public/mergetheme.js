@@ -266,26 +266,51 @@ ytmusic-miniplayer,
 /* 4. THANH ĐIỀU HƯỚNG & TÌM KIẾM (NAV & SEARCH)  */
 /* ============================================== */
 /* THANH ĐIỀU HƯỚNG & TITLE BAR - HIỆU ỨNG KÍNH NỐI LIỀN */
+/* Two masked blur layers, so content goes from sharp to soft to blurred without a visible edge.
+   No tint: the page color must not jump when the bar appears.
+   They only see the page if this element has no will-change, view-transition-name or mask itself. */
 body #nav-bar-background.ytmusic-app-layout {
   top: 0 !important;
-  height: calc(var(--ytmusic-nav-bar-height) + var(--menu-bar-height, 0px)) !important;
+  height: calc(var(--ytmusic-nav-bar-height) + var(--menu-bar-height, 0px) + 48px) !important;
   opacity: 1;
-  backdrop-filter: blur(20px) !important;
-  -webkit-backdrop-filter: blur(20px) !important;
-  mask-image: linear-gradient(to bottom, black 70%, transparent 100%) !important;
-  -webkit-mask-image: linear-gradient(to bottom, black 70%, transparent 100%) !important;
+  will-change: auto !important;
+  view-transition-name: none !important;
   background: transparent !important;
   border-bottom: transparent !important;
   border-top: 0 !important;
+  pointer-events: none;
+}
+/* Transparent Player draws its own bar: blur cannot see the desktop and leaves bands there */
+html:not(.glassy-transparent-player) #nav-bar-background.ytmusic-app-layout {
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transition: opacity 0.2s;
+  }
+  &::before {
+    backdrop-filter: blur(5px);
+    mask-image: linear-gradient(black 60%, rgba(0, 0, 0, 0.7) 75%, rgba(0, 0, 0, 0.25) 90%, transparent);
+  }
+  &::after {
+    backdrop-filter: blur(32px);
+    mask-image: linear-gradient(black 38%, rgba(0, 0, 0, 0.75) 52%, rgba(0, 0, 0, 0.25) 68%, transparent 80%);
+  }
+}
+/* Nothing is under the bar until the page is scrolled (script below) */
+#nav-bar-background.ytmusic-app-layout:not(.glassy-page-scrolled)::before,
+#nav-bar-background.ytmusic-app-layout:not(.glassy-page-scrolled)::after {
+  opacity: 0;
+}
+/* Do not blur the moving player page */
+:where(body:not(.unobtrusive-player--did-play)) #layout[player-ui-state="PLAYER_PAGE_OPEN"] #nav-bar-background.ytmusic-app-layout::before,
+:where(body:not(.unobtrusive-player--did-play)) #layout[player-ui-state="PLAYER_PAGE_OPEN"] #nav-bar-background.ytmusic-app-layout::after {
+  content: none;
 }
 
-ytmusic-app-layout.content-scrolled #nav-bar-divider {
-  opacity: 1;
-  backdrop-filter: blur(20px) !important;
-  -webkit-backdrop-filter: blur(20px) !important;
-  background: transparent !important;
-  border-bottom: transparent !important;
-  border-top: 0 !important;
+#nav-bar-divider.ytmusic-app-layout {
+  display: none !important;
 }
 
 /* THANH ĐIỀU HƯỚNG BÊN TRÁI (SIDEBAR / GUIDE DRAWER) */
@@ -3045,6 +3070,42 @@ ytmusic-app-layout#layout > #content {
   background-color: rgba(255, 255, 255, 0.8);
 }
 
+/* Top bar: goes away while scrolling down (script below). The menu button and logo stay with the sidebar.
+   The class sits on the bars and no rule ends in *: on the layout, that restyled the whole page each time.
+   Only the background slides. The contents fade and then jump away: sliding them costs a layout on every frame. */
+#nav-bar-background.ytmusic-app-layout {
+  transition: translate 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+}
+ytmusic-nav-bar > :is(.center-content, .right-content),
+ytmusic-nav-bar > .left-content > :is(#guide-button, ytmusic-logo) {
+  transition: opacity 0.2s !important;
+}
+ytmusic-app-layout:not([player-page-open]) > #nav-bar-background.glassy-nav-hidden {
+  translate: 0 calc(-1 * var(--ytmusic-nav-bar-height));
+}
+ytmusic-app-layout:not([player-page-open]) > ytmusic-nav-bar.glassy-nav-hidden {
+  pointer-events: none;
+
+  & > .left-content > :is(#guide-button, ytmusic-logo) {
+    pointer-events: auto;
+  }
+  & > :is(.center-content, .right-content),
+  &[guide-collapsed] > .left-content > ytmusic-logo {
+    translate: 0 calc(-1 * var(--ytmusic-nav-bar-height));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, translate 0s 0.2s !important;
+  }
+  @media (max-width: 615px) {
+    & > .left-content > :is(#guide-button, ytmusic-logo) {
+      translate: 0 calc(-1 * var(--ytmusic-nav-bar-height));
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, translate 0s 0.2s !important;
+    }
+  }
+}
+
 /* Title bar pills end where the page starts, clear of the search bar and mini player */
 #ytmd-title-bar-main-panel,
 #ytmd-title-bar-main-panel ~ [data-fullscreen] {
@@ -4228,8 +4289,44 @@ document.addEventListener('scroll', (event) => {
 }, { capture: true, passive: true });
 
 function onPageScroll() {
+  const { scrollTop } = getPageScroller();
   showScrollThumb();
+  syncNavHidden(scrollTop);
 }
+
+// Hides the top bar after 30px of scrolling down and shows it after 30px up.
+let navLastScrollTop = 0;
+let navScrolled = 0;
+let navHidden = false;
+
+function setNavHidden(hide) {
+  navHidden = hide;
+  for (const bar of document.querySelectorAll('#layout > :is(ytmusic-nav-bar, #nav-bar-background)')) {
+    bar.classList.toggle('glassy-nav-hidden', hide);
+  }
+}
+
+function syncNavHidden(scrollTop) {
+  const layout = document.getElementById('layout');
+  const delta = scrollTop - navLastScrollTop;
+  if (scrollTop > 0 !== navLastScrollTop > 0) {
+    layout.querySelector(':scope > #nav-bar-background')?.classList.toggle('glassy-page-scrolled', scrollTop > 0);
+  }
+  navLastScrollTop = scrollTop;
+  navScrolled = delta * navScrolled > 0 ? navScrolled + delta : delta;
+
+  let hide = navHidden;
+  if (scrollTop < 60 || navScrolled < -30) hide = false;
+  else if (navScrolled > 30) hide = true;
+  if (hide === navHidden) return;
+  if (hide && layout.querySelector(':scope > ytmusic-nav-bar :is(:focus-visible, ytmusic-search-box[opened])')) return;
+  setNavHidden(hide);
+}
+
+// Keyboard focus must never land on a hidden bar.
+document.addEventListener('focusin', (event) => {
+  if (navHidden && event.target.closest?.('ytmusic-nav-bar')) setNavHidden(false);
+});
 document.addEventListener('mousemove', (event) => {
   if (window.innerWidth - event.clientX <= 14) showScrollThumb();
 }, { passive: true });
