@@ -3176,6 +3176,41 @@ ytmusic-player-bar #expanding-menu {
   }
 }
 
+/* Player bar: one 4px rhythm between buttons and 16px to the window edges */
+@media (min-width: 616px) {
+  ytmusic-app,
+  ytmusic-app-layout {
+    --ytmusic-player-bar-height: 64px;
+  }
+  ytmusic-app-layout > ytmusic-player-bar.ytmusic-app {
+    & .left-controls-buttons {
+      gap: 4px;
+      padding-left: 8px;
+    }
+    & :is(.left-controls-buttons, .right-controls-buttons) > yt-icon-button {
+      margin: 0 !important;
+    }
+    & .play-pause-button {
+      width: 44px !important;
+      height: 44px !important;
+      padding: 0 !important;
+    }
+    & .right-controls-buttons {
+      gap: 4px;
+      padding-right: 4px;
+    }
+    & .right-controls {
+      margin-right: 8px;
+    }
+    & .content-info-wrapper {
+      margin: 0 8px 0 12px;
+    }
+    & .middle-controls-buttons ytmusic-menu-renderer {
+      margin: 0 !important;
+    }
+  }
+}
+
 /* Seek bar: YTM starts it at the window edge; inset both ends by 16px.
    The slider has its own 16px inner margin, so left: 0 puts the visible bar at 16px. */
 ytmusic-app-layout:not([player-fullscreened]) > ytmusic-player-bar #progress-bar.ytmusic-player-bar {
