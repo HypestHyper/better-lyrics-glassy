@@ -4222,8 +4222,10 @@ PHONE_LAYOUT_QUERY.addEventListener('change', () => {
   if (!PHONE_LAYOUT_QUERY.matches) return;
   let checks = 0;
   const timer = setInterval(() => {
-    if (document.querySelector('ytmusic-player-controls .current-time')?.textContent.includes('NaN')) {
-      document.querySelector('#movie_player video')?.dispatchEvent(new Event('timeupdate'));
+    const controls = document.querySelector('ytmusic-player-controls');
+    if (controls?.querySelector('.current-time')?.textContent.includes('NaN')) {
+      // Not a fake `timeupdate` on the video: during a pause that leaves the player stuck on its loading spinner
+      controls.inst?.onVideoProgress?.(document.querySelector('#movie_player').getCurrentTime());
     }
     if (++checks === 20) clearInterval(timer);
   }, 50);
