@@ -3005,11 +3005,44 @@ ytmusic-player[player-ui-state="FULLSCREEN"] .top-row-buttons,
   pointer-events: none !important;
 }
 
+/* ============================================== */
+/* SCROLLBAR, TOP BAR & PLAYER BAR                */
+/* ============================================== */
 /* Title bar pills end where the page starts, clear of the search bar and mini player */
 #ytmd-title-bar-main-panel,
 #ytmd-title-bar-main-panel ~ [data-fullscreen] {
   top: 2px !important;
   height: 28px !important;
+}
+
+/* Seek bar: YTM starts it at the window edge; inset both ends by 16px.
+   The slider has its own 16px inner margin, so left: 0 puts the visible bar at 16px. */
+ytmusic-app-layout:not([player-fullscreened]) > ytmusic-player-bar #progress-bar.ytmusic-player-bar {
+  left: 0 !important;
+  width: calc(100vw - 32px) !important;
+}
+ytmusic-app-layout:not([player-fullscreened]) > ytmusic-miniplayer .ytMusicMiniPlayerProgressBarWrapper {
+  left: 16px !important;
+  right: 16px !important;
+  width: auto !important;
+}
+
+/* The cover color alone vanishes on a background made from the same cover: mix it with white and outline it */
+ytmusic-app-layout:not([player-fullscreened]) > ytmusic-player-bar #progress-bar.ytmusic-player-bar,
+ytmusic-app-layout:not([player-fullscreened]) > ytmusic-miniplayer .ytMusicMiniPlayerProgressBarWrapper .ytMusicMiniPlayerProgressBar {
+  --glassy-seek-color: color-mix(in oklab, var(--paper-progress-active-color-1, white) 30%, white);
+  --paper-slider-active-color: var(--glassy-seek-color) !important;
+  --paper-slider-knob-color: var(--glassy-seek-color) !important;
+  --paper-slider-knob-start-color: var(--glassy-seek-color) !important;
+  --paper-slider-container-color: rgba(255, 255, 255, 0.28);
+  --paper-slider-secondary-color: rgba(255, 255, 255, 0.16);
+  --paper-progress-height: 3px;
+  --yt-sys-color-baseline--static-brand-red: var(--glassy-seek-color) !important;
+  --yt-sys-color-baseline--static-magenta: var(--glassy-seek-color) !important;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.55));
+}
+ytmusic-app-layout > ytmusic-miniplayer .ytMusicMiniPlayerProgressBar::-webkit-slider-thumb {
+  background: var(--glassy-seek-color) !important;
 }
 
 /* ============================================== */
