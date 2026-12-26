@@ -3938,6 +3938,15 @@ function skipLayoutSwitchAnimations() {
 PHONE_LAYOUT_QUERY.addEventListener('change', skipLayoutSwitchAnimations);
 FLOATING_PLAYER_QUERY.addEventListener('change', skipLayoutSwitchAnimations);
 
+// YTM's volume slider lowers the volume on any sideways scroll. Read right as up and left as down.
+document.addEventListener('wheel', (event) => {
+  if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+  if (!event.target.closest?.('#volume-slider, #expand-volume-slider')) return;
+  // YTM reads wheelDeltaY, the precise-volume plugin deltaY
+  Object.defineProperty(event, 'wheelDeltaY', { value: -event.wheelDeltaX });
+  Object.defineProperty(event, 'deltaY', { value: -event.deltaX });
+}, { capture: true, passive: true });
+
 const QUEUE_ROW_CONTROLS = [
   'a',
   'button',
