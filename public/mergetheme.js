@@ -3134,6 +3134,45 @@ ytmusic-browse-response ytmusic-tabs#tabs {
   }
 }
 
+/* Fade what scrolls instead of cutting it off. The fade is gone at the very start and end. */
+@property --glassy-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --glassy-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes glassy-fade-start {
+  to {
+    --glassy-fade-start: 32px;
+  }
+}
+@keyframes glassy-fade-end {
+  from {
+    --glassy-fade-end: 32px;
+  }
+}
+/* The lyrics tab has a page-type, and a fade of its own */
+ytmusic-player-page:not([player-fullscreened]) #tab-renderer:not([page-type]),
+ytmusic-guide-section-renderer #items.scroller {
+  mask-image: linear-gradient(transparent, black var(--glassy-fade-start), black calc(100% - var(--glassy-fade-end)), transparent);
+  animation: glassy-fade-start linear both, glassy-fade-end linear both;
+  animation-timeline: scroll(self);
+  animation-range: 0 48px, calc(100% - 48px) 100%;
+}
+
+/* The same sideways, for the filter chips and every row */
+ytmusic-carousel #items,
+#chips.ytmusic-chip-cloud-renderer {
+  mask-image: linear-gradient(to right, transparent, black var(--glassy-fade-start), black calc(100% - var(--glassy-fade-end)), transparent);
+  animation: glassy-fade-start linear both, glassy-fade-end linear both;
+  animation-timeline: scroll(self inline);
+  animation-range: 0 48px, calc(100% - 48px) 100%;
+}
+
 /* ============================================== */
 /* 11. TOP BAR, MENU & PLAYER BAR, NARROW WINDOWS */
 /* ============================================== */
