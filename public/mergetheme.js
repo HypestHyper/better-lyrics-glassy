@@ -204,6 +204,10 @@ ytmusic-search-box #suggestion-list ytmusic-search-suggestions-section,
 /* 3. NỀN GIAO DIỆN & HIỆU ỨNG KÍNH (BLUR & BG)   */
 /* ============================================== */
 /* BACKGROUND ĐỘNG TRANG CHỦ & TÌM KIẾM */
+/* mdui gives <html> its own background, so body's no longer covers the canvas and would paint over this layer */
+body {
+  background-color: transparent !important;
+}
 #browse-page::before,
 #search-page::before {
   content: "";
@@ -824,8 +828,14 @@ ytmusic-player-page:not([player-fullscreened]) ytmusic-player {
   border-radius: var(--blyrics-border-radius, 2rem) !important;
   box-shadow: var(--blyrics-box-shadow) !important;
   overflow: hidden !important; 
-  margin: 0 auto !important; 
   background: transparent !important;
+}
+
+/* Not on the mobile layout: auto margins stop its player from stretching, leaving it 0px wide */
+ytmusic-player-page:not([player-fullscreened], [is-mweb-modernization-enabled]):not([blyrics-dfs]):not([player-ui-state="MINIPLAYER"]) #player.ytmusic-player-page,
+ytmusic-player[player-ui-state=FULLSCREEN],
+ytmusic-player-page:not([player-fullscreened], [is-mweb-modernization-enabled]) ytmusic-player {
+  margin: 0 auto !important;
 }
 
 /* Fix oversize cover — CHỈ áp dụng khi đang Fullscreen, không đụng tới chế độ cửa sổ hẹp */
@@ -2993,6 +3003,84 @@ ytmusic-player[player-ui-state="FULLSCREEN"] .top-row-buttons,
   visibility: hidden !important;
   pointer-events: none !important;
 }
+
+/* ============================================== */
+/* 11. TOP BAR, MENU & PLAYER BAR, NARROW WINDOWS */
+/* ============================================== */
+/* The search page centers its search box over the results; when tight, that ran under the buttons */
+@media (min-width: 936px) and (max-width: 1149px) {
+  ytmusic-nav-bar[is-search-page] :is(.center-content, .right-content).ytmusic-nav-bar {
+    position: static !important;
+    transform: none !important;
+  }
+  ytmusic-nav-bar[is-search-page] .center-content.ytmusic-nav-bar {
+    width: 100% !important;
+    margin-left: 0 !important;
+    padding-left: 24px !important;
+  }
+}
+
+/* An open search box covers the menu button and logo here: center it in the free space instead... */
+@media (min-width: 616px) and (max-width: 935px) {
+  ytmusic-nav-bar ytmusic-search-box[is-mobile-view]:is([has-query], [opened]) {
+    position: relative;
+    width: calc(100% - 16px);
+    margin-left: auto !important;
+  }
+}
+
+/* ...or hide them when there is no room */
+@media (max-width: 615px) {
+  ytmusic-nav-bar.glassy-search-open > :is(.left-content, .right-content) {
+    visibility: hidden;
+  }
+}
+
+/* No room for the back and forward buttons beside the account button */
+@media (max-width: 415px) {
+  ytmusic-nav-bar .right-content > div:not([class]) {
+    display: none !important;
+  }
+}
+
+/* The menu opens over the page below 936px, so it needs its own background */
+@media (max-width: 935px) {
+  ytmusic-app #guide[opened] #guide-wrapper {
+    background: rgba(12, 12, 14, 0.6) !important;
+    backdrop-filter: blur(30px) !important;
+  }
+  /* Transparent Player clears this background, and blur cannot see the desktop there */
+  html.glassy-transparent-player body.transparent-player ytmusic-app #layout #guide[opened] #guide-wrapper {
+    background: rgba(12, 12, 14, 0.94) !important;
+    backdrop-filter: none !important;
+  }
+}
+
+/* The player bar just above phone size: cover and title first. YTM squeezes the cover, then hides it,
+   although the phone layout shows it again. */
+.thumbnail-image-wrapper.ytmusic-player-bar {
+  flex-shrink: 0;
+}
+@media (min-width: 616px) and (max-width: 935px) {
+  :is(.thumbnail-image-wrapper, .thumbnail-image-wrapper > .image).ytmusic-player-bar,
+  ytmusic-app-layout:not([player-page-open]) > ytmusic-miniplayer .ytmusicTrackInfoThumbnailWrapper {
+    display: block !important;
+  }
+  .thumbnail-image-wrapper.ytmusic-player-bar {
+    margin-left: 8px;
+  }
+  ytmusic-app-layout:not([player-page-open]) > ytmusic-miniplayer .ytmusicTrackInfoContentInfoWrapper {
+    margin-left: 16px;
+  }
+}
+@media (min-width: 616px) and (max-width: 899px) {
+  ytmusic-app-layout:not([player-page-open]) > ytmusic-miniplayer {
+    column-gap: 16px !important;
+  }
+  ytmusic-app-layout:not([player-page-open]) > ytmusic-miniplayer :is(.ytmusicPlayerControlsShuffleButton, .ytmusicPlayerControlsRepeatButton) {
+    display: none !important;
+  }
+}
 `;
 
 function ensureStyleAfterBlyrics(styleEl) {
@@ -3608,6 +3696,12 @@ function syncSearchGlassState() {
   }
 }
 
+// Narrow windows hide the menu, logo and buttons beside an open search box
+function syncSearchOpenState() {
+  const box = document.querySelector('ytmusic-nav-bar ytmusic-search-box');
+  box?.closest('ytmusic-nav-bar').classList.toggle('glassy-search-open', box.matches('[has-query], [opened]'));
+}
+
 /* focusout chạy trước khi focus mới ổn định → dời sang microtask để
  * activeElement đã là element mới, tránh nháy class khi focus đổi bên
  * trong cùng search box. */
@@ -3617,6 +3711,7 @@ function scheduleSearchGlassSync() {
 
 function setupSearchGlassState() {
   syncSearchGlassState();
+  syncSearchOpenState();
 
   if (nankillSearchGlassObserver || !document.documentElement) {
     return;
@@ -3628,18 +3723,19 @@ function setupSearchGlassState() {
   document.addEventListener('focusout', scheduleSearchGlassSync, true);
 
   // attributeFilter giữ observer gần như miễn phí: Blink chỉ notify khi
-  // đúng attribute "opened" đổi, không phải mọi mutation trong subtree.
+  // đúng attribute "opened" / "has-query" đổi, không phải mọi mutation trong subtree.
   nankillSearchGlassObserver = new MutationObserver((records) => {
     for (const record of records) {
       if (record.target.localName === 'ytmusic-search-box') {
         syncSearchGlassState();
+        syncSearchOpenState();
         return;
       }
     }
   });
   nankillSearchGlassObserver.observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ['opened'],
+    attributeFilter: ['opened', 'has-query'],
     subtree: true,
   });
 }
