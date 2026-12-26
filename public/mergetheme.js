@@ -3538,6 +3538,16 @@ ytmusic-player-page:not([player-fullscreened], [is-mweb-modernization-enabled]) 
   }
 }
 
+/* Player page: less empty space around the cover and the panel */
+@media (min-width: 936px) and (max-width: 1577px) {
+  ytmusic-player-page:not([player-fullscreened], [is-mweb-modernization-enabled]) {
+    --ytmusic-player-page-content-gap: 24px !important;
+  }
+  ytmusic-player-page:not([player-fullscreened], [is-mweb-modernization-enabled]) > .content.ytmusic-player-page {
+    padding-inline: 24px !important;
+  }
+}
+
 /* Up to 935px YTM stacks the page and sizes the player by window width, pushing the panel offscreen */
 @media (min-width: 616px) and (max-width: 935px) {
   ytmusic-player-page:not([player-fullscreened], [is-mweb-modernization-enabled]) #main-panel.ytmusic-player-page {
@@ -3556,7 +3566,7 @@ ytmusic-player-page:not([player-fullscreened], [is-mweb-modernization-enabled]) 
 }
 
 /* Portrait: cap the artwork to its 40% share of the height */
-@media (min-width: 616px) and (max-width: 935px) and (max-aspect-ratio: 0.9999) {
+@media (min-width: 616px) and (max-width: 935px) and (max-aspect-ratio: 0.7999) {
   ytmusic-player-page:not([player-fullscreened], [is-mweb-modernization-enabled]):not([player-ui-state="MINIPLAYER"]) #player.ytmusic-player-page {
     max-width: calc((100vh - var(--menu-bar-height, 0px) - var(--ytmusic-nav-bar-height) - 80px) * 0.4 - max(32px, 16px + var(--glassy-av-room, 0px))) !important;
   }
@@ -3565,11 +3575,12 @@ ytmusic-player-page:not([player-fullscreened], [is-mweb-modernization-enabled]) 
   }
 }
 
-/* Landscape windows have no height to stack in: keep the two columns */
-@media (min-width: 616px) and (max-width: 935px) and (min-aspect-ratio: 1/1) {
+/* Landscape and square windows have no height to stack in: keep the two columns */
+@media (min-width: 616px) and (max-width: 935px) and (min-aspect-ratio: 4/5) {
   ytmusic-player-page:not([player-fullscreened], [is-mweb-modernization-enabled]) .content.ytmusic-player-page {
     flex-direction: row !important;
-    gap: 16px;
+    gap: 12px;
+    padding-inline: 12px !important;
   }
   ytmusic-player-page:not([player-fullscreened], [is-mweb-modernization-enabled]) #main-panel.ytmusic-player-page {
     flex: 1 1 0 !important;
@@ -3593,6 +3604,13 @@ ytmusic-player-page:not([player-fullscreened], [is-mweb-modernization-enabled]) 
   }
   ytmusic-player-page tp-yt-paper-tabs.tab-header-container .blyrics-footer__container {
     display: none !important;
+  }
+  /* The icon is enough: the text left no room for the name of the queue */
+  ytmusic-player-page ytmusic-queue-header-renderer .ytSpecButtonShapeNextButtonTextContent {
+    display: none;
+  }
+  ytmusic-player-page ytmusic-queue-header-renderer .ytSpecButtonShapeNextIcon {
+    margin: 0 !important;
   }
 }
 
