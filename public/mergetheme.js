@@ -3105,6 +3105,35 @@ ytmusic-carousel-shelf-renderer:not(ytmusic-player-page *, ytmusic-two-column-br
   }
 }
 
+/* Library and Downloads are plain headings in line with the chips and covers, and scroll with the page */
+ytmusic-browse-response ytmusic-tabs#tabs {
+  position: static !important;
+  width: var(--ytmusic-content-width) !important;
+  margin: 16px auto 0 !important;
+  padding: 0;
+  background: none !important;
+  backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+
+  & .tab-container {
+    left: 0;
+    justify-content: flex-start !important;
+    gap: 24px;
+  }
+  & .tab.tab {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: none !important;
+    font-family: YouTube Sans, Roboto, Arial, sans-serif;
+    font-size: 2.4rem;
+    font-weight: 700 !important;
+    line-height: 3.2rem;
+    text-transform: none;
+    text-shadow: none !important;
+  }
+}
+
 /* ============================================== */
 /* 11. TOP BAR, MENU & PLAYER BAR, NARROW WINDOWS */
 /* ============================================== */
