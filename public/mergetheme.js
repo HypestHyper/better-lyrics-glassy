@@ -3005,6 +3005,36 @@ ytmusic-player[player-ui-state="FULLSCREEN"] .top-row-buttons,
   pointer-events: none !important;
 }
 
+/* Title bar pills end where the page starts, clear of the search bar and mini player */
+#ytmd-title-bar-main-panel,
+#ytmd-title-bar-main-panel ~ [data-fullscreen] {
+  top: 2px !important;
+  height: 28px !important;
+}
+
+/* ============================================== */
+/* BROWSE PAGES: SPACING & FADES                  */
+/* ============================================== */
+/* Tighter vertical spacing: top bar, filter chips, and the gaps between shelves */
+ytmusic-app,
+ytmusic-app-layout {
+  --ytmusic-nav-bar-height: 56px !important;
+}
+/* music-player.css pads the bar by 24px here, to clear the window buttons */
+html[data-os="Macintosh"] :is(ytmusic-app, ytmusic-app-layout) {
+  --ytmusic-nav-bar-height: 80px !important;
+}
+ytmusic-chip-cloud-chip-renderer[chip-style="STYLE_LARGE_TRANSLUCENT_AND_SELECTED_WHITE"] {
+  padding-block: 12px 4px !important;
+}
+ytmusic-carousel-shelf-renderer {
+  --ytmusic-header-padding: 16px 0 8px;
+
+  & .carousel.ytmusic-carousel-shelf-renderer {
+    margin-bottom: 8px;
+  }
+}
+
 /* ============================================== */
 /* 11. TOP BAR, MENU & PLAYER BAR, NARROW WINDOWS */
 /* ============================================== */
@@ -3647,12 +3677,6 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
 
 /* Lower still: the player bar becomes the whole window */
 @media (min-width: 616px) and (max-height: 260px) {
-  /* Shorter title bar pills, clear of the seek bar */
-  #ytmd-title-bar-main-panel,
-  #ytmd-title-bar-main-panel ~ [data-fullscreen] {
-    top: 2px !important;
-    height: 28px !important;
-  }
   ytmusic-app-layout[player-visible]:not([player-fullscreened]) {
     --ytmusic-player-bar-height: calc(100vh - var(--glassy-window-top) - 8px) !important;
 
