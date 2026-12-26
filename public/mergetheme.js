@@ -3901,6 +3901,43 @@ FLOATING_PLAYER_QUERY.addEventListener('change', openPlayerWhenFloating);
 FLOATING_PLAYER_QUERY.addEventListener('change', closePlayerAfterFloating);
 NO_LYRICS_ROOM_QUERY.addEventListener('change', openPlayerWhenFloating);
 
+// Switching layouts plays YTM's open and close animations, so the page trails behind the window. Jump to their end.
+// Only for these parts and only right after a switch: lyrics and fullscreen are animated too.
+const LAYOUT_SWITCH_SELECTOR = [
+  'ytmusic-player-page',
+  'ytmusic-player-page canvas',
+  'ytmusic-player',
+  'ytmusic-player-bar',
+  'ytmusic-miniplayer',
+  '#player-bar-background',
+  '#contentContainer',
+  '.content-info-wrapper',
+  '.top-row-buttons',
+  'tp-yt-paper-tab',
+].join(', ');
+let layoutSwitchTimer = 0;
+
+function finishLayoutAnimation({ target }) {
+  if (!target.matches?.(LAYOUT_SWITCH_SELECTOR)) return;
+  for (const animation of target.getAnimations()) {
+    // An endless animation cannot be finished
+    if (animation.effect.getComputedTiming().endTime !== Infinity) animation.finish();
+  }
+}
+
+function skipLayoutSwitchAnimations() {
+  document.addEventListener('transitionrun', finishLayoutAnimation, true);
+  document.addEventListener('animationstart', finishLayoutAnimation, true);
+  clearTimeout(layoutSwitchTimer);
+  layoutSwitchTimer = setTimeout(() => {
+    document.removeEventListener('transitionrun', finishLayoutAnimation, true);
+    document.removeEventListener('animationstart', finishLayoutAnimation, true);
+  }, 500);
+}
+
+PHONE_LAYOUT_QUERY.addEventListener('change', skipLayoutSwitchAnimations);
+FLOATING_PLAYER_QUERY.addEventListener('change', skipLayoutSwitchAnimations);
+
 let nankillPlayerBarVersionInstalled = false;
 
 // Keep this contract in sync with fix.js findBar(): the new bar wins when both exist.
