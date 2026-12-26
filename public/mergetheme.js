@@ -3363,6 +3363,83 @@ ytmusic-browse-response ytmusic-tabs#tabs {
   }
 }
 
+/* Playlists and albums in one column: cover beside the title, so songs show without scrolling */
+@media (max-width: 1149px) {
+  ytmusic-two-column-browse-results-renderer:is([is-playlist-detail-page], [is-album-detail-page]) {
+    --max-width-lhs: 812px !important;
+    --primary-top-margin: 0px !important;
+    --secondary-top-margin: 0px !important;
+    flex-direction: column !important;
+
+    & > :is(#primary, #secondary).ytmusic-two-column-browse-results-renderer {
+      width: calc(100% - 2 * var(--glassy-side-margin)) !important;
+      max-width: 812px !important;
+      margin: 16px auto 0 !important;
+    }
+    & > #secondary > ytmusic-section-list-renderer {
+      margin-top: 0 !important;
+    }
+    & ytmusic-responsive-header-renderer {
+      --glassy-header-art: clamp(112px, 24vw, 176px);
+      position: relative;
+      box-sizing: border-box;
+      display: flex !important;
+      flex-direction: column;
+      justify-content: center;
+      width: 100% !important;
+      min-height: var(--glassy-header-art);
+      padding-left: calc(var(--glassy-header-art) + 16px) !important;
+
+      & > :not(.thumbnail) {
+        justify-content: flex-start !important;
+        width: auto !important;
+        margin: 0 !important;
+      }
+      & > :not(.thumbnail),
+      & > :not(.thumbnail) * {
+        text-align: left !important;
+      }
+      & > .facepile-container {
+        margin-block: 4px !important;
+      }
+      & > .action-buttons {
+        gap: 8px;
+        margin: 8px 0 0 -2px !important;
+      }
+      & > .action-buttons > * {
+        margin: 0 !important;
+      }
+      & > .thumbnail {
+        position: absolute !important;
+        top: 0;
+        left: 0;
+        margin: 0 !important;
+      }
+      & > .thumbnail,
+      & > .thumbnail :is(#image, img) {
+        width: var(--glassy-header-art) !important;
+        height: var(--glassy-header-art) !important;
+        margin: 0 !important;
+      }
+    }
+  }
+}
+@media (max-width: 415px) {
+  ytmusic-two-column-browse-results-renderer:is([is-playlist-detail-page], [is-album-detail-page]) ytmusic-responsive-header-renderer > .action-buttons {
+    gap: 4px;
+  }
+}
+
+/* Explore: its three buttons fit in one row */
+ytmusic-grid-renderer[grid-type="explore_buttons"] {
+  margin-block: 16px 8px !important;
+}
+@media (min-width: 420px) {
+  ytmusic-grid-renderer[grid-type="explore_buttons"] #items.ytmusic-grid-renderer {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
 /* Fade what scrolls instead of cutting it off. The fade is gone at the very start and end. */
 @property --glassy-fade-start {
   syntax: "<length>";
