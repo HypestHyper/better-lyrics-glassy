@@ -4284,7 +4284,8 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
   }
 }
 @media (min-width: 300px) and (max-width: 615px) and (min-height: 96px) and (max-height: 119px) {
-  ytmusic-player-controls .byline-wrapper {
+  /* Windows and macOS need that space for the title bar */
+  html:not([data-os="Windows"], [data-os="Macintosh"]) ytmusic-player-controls .byline-wrapper {
     display: flex !important;
   }
 }
@@ -4299,7 +4300,7 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
     line-height: 16px !important;
   }
 }
-@media (min-width: 300px) and (max-width: 615px) and (max-height: 71px) {
+@media (min-width: 300px) and (max-width: 615px) and (max-height: 75px) {
   ytmusic-player-page[player-page-ui-state="FULL_PLAYER_VIEW"] #player-controls.ytmusic-player-page {
     grid-template-rows: minmax(0, 1fr) 0 32px;
   }
@@ -4577,6 +4578,12 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
 @media (min-width: 616px) and (max-height: 151px) {
   ytmusic-app-layout[player-visible]:not([player-fullscreened]) {
     --ytmusic-player-bar-height: 100vh !important;
+  }
+}
+/* Clear of the window buttons Windows draws (138px) */
+@media (min-width: 616px) and (min-height: 120px) and (max-height: 151px) {
+  html[data-os="Windows"] ytmusic-app-layout[player-visible]:not([player-fullscreened]) > [slot="player-bar"] :is(.middle-controls-buttons, .ytmusicTrackInfoContentInfoWrapper) {
+    margin-right: 130px !important;
   }
 }
 @media (min-width: 616px) and (max-height: 99px) {
