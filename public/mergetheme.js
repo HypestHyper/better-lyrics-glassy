@@ -4455,11 +4455,22 @@ function setupFullscreenCursorObserver() {
 const NANKILL_SEARCH_GLASS_CLASS = 'nankill-search-glass-open';
 
 let nankillSearchGlassObserver = null;
+let nankillSuggestionsObserver = null;
 
 function isSearchGlassOpen() {
-  return Boolean(
+  const box =
     document.activeElement?.closest('ytmusic-search-box') ||
-    document.querySelector('ytmusic-search-box[opened]')
+    document.querySelector('ytmusic-search-box[opened]');
+  if (!box) return false;
+
+  // Suggestions arrive after the box opens, and may never come when signed out.
+  if (!nankillSuggestionsObserver) {
+    nankillSuggestionsObserver = new MutationObserver(syncSearchGlassState);
+    nankillSuggestionsObserver.observe(box, { childList: true, subtree: true });
+  }
+  // Without them the glass would be an empty pill.
+  return Boolean(
+    box.querySelector('#suggestion-list :is(ytmusic-search-suggestion, ytmusic-responsive-list-item-renderer)')
   );
 }
 
