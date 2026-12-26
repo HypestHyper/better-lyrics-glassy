@@ -4082,14 +4082,6 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
     line-height: 1.3 !important;
   }
 }
-@media (max-width: 480px) and (max-height: 480px) and (min-aspect-ratio: 3/2) {
-  ytmusic-player-controls .controls :is(.shuffle, .repeat) {
-    display: none !important;
-  }
-  ytmusic-player-controls .controls {
-    justify-content: space-evenly;
-  }
-}
 
 /* A bit higher: smaller controls, so nothing touches the edges */
 @media (max-width: 615px) and (min-height: 201px) and (max-height: 280px) {
@@ -4166,11 +4158,12 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
   }
 }
 
-/* From 420px: cover, title, seek bar and buttons in the same places as in the player bar from 616px */
-@media (min-width: 420px) and (max-width: 615px) and (max-height: 480px) and (min-aspect-ratio: 3/2) {
+/* From 300px: cover, title, seek bar and buttons in the same places as in the player bar from 616px */
+@media (min-width: 300px) and (max-width: 615px) and (max-height: 480px) and (min-aspect-ratio: 3/2) {
   ytmusic-player-page[player-page-ui-state="FULL_PLAYER_VIEW"] {
     --glassy-float-pad: 12px;
-    --glassy-float-art: min(100vh - var(--glassy-title-strip) - 2 * var(--glassy-float-pad), 38vw);
+    /* 248px: the five buttons and the margins */
+    --glassy-float-art: min(100vh - var(--glassy-title-strip) - 2 * var(--glassy-float-pad), 38vw, 100vw - 248px);
 
     & #music-player-wrapper {
       left: 16px !important;
@@ -4244,7 +4237,7 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
     scale: 0.6;
   }
 }
-@media (min-width: 420px) and (max-width: 615px) and (max-height: 151px) {
+@media (min-width: 300px) and (max-width: 615px) and (max-height: 151px) {
   ytmusic-player-page[player-page-ui-state="FULL_PLAYER_VIEW"] #player-controls.ytmusic-player-page {
     grid-template-rows: minmax(0, 1fr) 16px 40px;
   }
@@ -4265,7 +4258,7 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
   }
 }
 /* The same rows, only lower */
-@media (min-width: 420px) and (max-width: 615px) and (max-height: 119px) {
+@media (min-width: 300px) and (max-width: 615px) and (max-height: 119px) {
   ytmusic-player-page[player-page-ui-state="FULL_PLAYER_VIEW"] {
     --glassy-float-pad: 8px;
   }
@@ -4290,12 +4283,12 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
     scale: 0.44;
   }
 }
-@media (min-width: 420px) and (max-width: 615px) and (min-height: 96px) and (max-height: 119px) {
+@media (min-width: 300px) and (max-width: 615px) and (min-height: 96px) and (max-height: 119px) {
   ytmusic-player-controls .byline-wrapper {
     display: flex !important;
   }
 }
-@media (min-width: 420px) and (max-width: 615px) and (max-height: 79px) {
+@media (min-width: 300px) and (max-width: 615px) and (max-height: 79px) {
   ytmusic-player-page[player-page-ui-state="FULL_PLAYER_VIEW"] #player-controls.ytmusic-player-page {
     grid-template-rows: minmax(0, 1fr) 8px 32px;
   }
@@ -4306,11 +4299,24 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
     line-height: 16px !important;
   }
 }
-@media (min-width: 420px) and (max-width: 615px) and (max-height: 71px) {
+@media (min-width: 300px) and (max-width: 615px) and (max-height: 71px) {
   ytmusic-player-page[player-page-ui-state="FULL_PLAYER_VIEW"] #player-controls.ytmusic-player-page {
     grid-template-rows: minmax(0, 1fr) 0 32px;
   }
   ytmusic-player-controls .progress-bar-container {
+    display: none !important;
+  }
+}
+
+/* No room for five buttons and the time */
+@media (min-width: 300px) and (max-width: 359px) and (max-height: 480px) and (min-aspect-ratio: 3/2) {
+  ytmusic-player-page[player-page-ui-state="FULL_PLAYER_VIEW"] {
+    --glassy-float-art: min(100vh - var(--glassy-title-strip) - 2 * var(--glassy-float-pad), 38vw);
+  }
+  ytmusic-player-controls .controls {
+    max-width: 132px;
+  }
+  ytmusic-player-controls :is(.controls :is(.shuffle, .repeat), .current-time, .total-time) {
     display: none !important;
   }
 }
