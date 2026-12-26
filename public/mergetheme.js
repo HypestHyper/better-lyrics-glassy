@@ -4173,7 +4173,8 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
 }
 
 /* Lower still: the player bar becomes the whole window, taken apart into one grid like the phone layout
-   just below 616px. Cover first, then the title, the controls in the middle and the rest on the right, over the seek bar. */
+   just below 616px. Cover and title on the left, the rest on the right, the seek bar with its time below,
+   and the controls in the middle of the window whatever is beside them. */
 @media (min-width: 616px) and (max-height: 260px) {
   ytmusic-app-layout[player-visible]:not([player-fullscreened]) {
     --ytmusic-player-bar-height: calc(100vh - var(--glassy-window-top) - 8px) !important;
@@ -4196,7 +4197,8 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
   ytmusic-app-layout[player-visible]:not([player-fullscreened]) > [slot="player-bar"] {
     --glassy-card-art: calc(var(--ytmusic-player-bar-height) - 24px);
     box-sizing: border-box;
-    grid-template: "art info controls actions extras" minmax(0, 1fr) "art seek seek seek seek" 16px / var(--glassy-card-art) minmax(150px, 1fr) auto minmax(max-content, 1fr) auto !important;
+    --glassy-card-controls: 132px;
+    grid-template: "art info actions extras extras" minmax(0, 1fr) "art seek seek seek time" 16px / var(--glassy-card-art) minmax(0, 1fr) auto auto auto !important;
     gap: 0 12px !important;
     align-items: center;
     padding: 12px 16px !important;
@@ -4217,7 +4219,7 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
     & :is(.content-info-wrapper, .ytmusicTrackInfoContentInfoWrapper) {
       grid-area: info;
       width: auto !important;
-      max-width: none !important;
+      max-width: calc(50vw - var(--glassy-card-controls) / 2 - var(--glassy-card-art) - 40px) !important;
       margin: 0 !important;
     }
     & :is(.title, .ytmusicTrackInfoTitle, .ytmusicTrackInfoTitle > span) {
@@ -4239,8 +4241,23 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
       margin: 0 !important;
     }
     & .left-controls {
-      grid-area: controls;
-      width: auto !important;
+      display: contents !important;
+    }
+    & .left-controls-buttons {
+      grid-area: 1 / 1 / 2 / -1;
+      justify-self: center;
+    }
+    /* No ellipsis in a flex box */
+    & .byline {
+      display: block !important;
+    }
+    & .byline > * {
+      display: inline !important;
+    }
+    & .time-info {
+      display: block !important;
+      grid-area: time;
+      margin: 0 !important;
     }
     & .left-controls-buttons,
     & .right-controls-buttons {
@@ -4270,7 +4287,7 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
     transform: none !important;
   }
   ytmusic-app-layout[player-visible]:not([player-fullscreened]) > ytmusic-miniplayer > .ytMusicMiniPlayerProgressBarWrapper {
-    grid-area: seek;
+    grid-area: seek / seek / seek / -1;
     position: relative !important;
     inset: auto !important;
   }
@@ -4279,7 +4296,8 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
       display: contents !important;
     }
     & .ytMusicMiniPlayerMiddleSection {
-      grid-area: controls;
+      grid-area: 1 / 1 / 2 / -1;
+      justify-self: center;
     }
     & .ytmusicPlayerControlsMainControls {
       gap: 4px !important;
@@ -4290,24 +4308,29 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
     }
   }
 }
+/* From here ytmusic-miniplayer has shuffle and repeat beside the controls */
+@media (min-width: 900px) and (max-height: 260px) {
+  ytmusic-app-layout[player-visible]:not([player-fullscreened]) > ytmusic-miniplayer[slot="player-bar"] {
+    --glassy-card-controls: 240px;
+  }
+}
 /* High enough for a card: the seek bar goes between title and controls */
 @media (min-width: 616px) and (min-height: 176px) and (max-height: 260px) {
   ytmusic-app-layout[player-visible]:not([player-fullscreened]) > [slot="player-bar"] {
     --glassy-card-art: calc(var(--ytmusic-player-bar-height) - 16px);
-    grid-template: "art info actions" minmax(0, 1fr) "art seek seek" 20px "art controls extras" 44px / var(--glassy-card-art) minmax(0, 1fr) auto !important;
+    grid-template: "art info actions actions actions" minmax(0, 1fr) "art seek seek seek time" 20px "art . extras extras extras" 44px / var(--glassy-card-art) minmax(0, 1fr) auto auto auto !important;
     column-gap: 16px !important;
     padding: 0 16px 16px !important;
 
-    & :is(.left-controls, .ytMusicMiniPlayerMiddleSection) {
-      justify-self: start;
-      margin-left: -8px;
+    & :is(.left-controls-buttons, .ytMusicMiniPlayerMiddleSection) {
+      grid-row: 3;
+    }
+    & :is(.content-info-wrapper, .ytmusicTrackInfoContentInfoWrapper) {
+      max-width: none !important;
     }
     & :is(.middle-controls-buttons, .right-controls, .ytMusicMiniPlayerRightSection) {
       justify-self: end;
       margin-right: -8px !important;
-    }
-    & .time-info {
-      display: block !important;
     }
   }
 }
