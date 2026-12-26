@@ -4007,7 +4007,8 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
   }
 }
 
-/* Lower still: the player bar becomes the whole window */
+/* Lower still: the player bar becomes the whole window, taken apart into one grid like the phone layout
+   just below 616px. Cover first, then the title, the controls in the middle and the rest on the right, over the seek bar. */
 @media (min-width: 616px) and (max-height: 260px) {
   ytmusic-app-layout[player-visible]:not([player-fullscreened]) {
     --ytmusic-player-bar-height: calc(100vh - var(--glassy-window-top) - 8px) !important;
@@ -4026,61 +4027,152 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
     & > ytmusic-player-page > .content {
       visibility: hidden;
     }
-    & > [slot="player-bar"] :is(.thumbnail-image-wrapper, .ytmusicTrackInfoThumbnailWrapper),
-    & > [slot="player-bar"] :is(.thumbnail-image-wrapper img.image, .ytmusicTrackInfoThumbnail) {
+  }
+  ytmusic-app-layout[player-visible]:not([player-fullscreened]) > [slot="player-bar"] {
+    --glassy-card-art: calc(var(--ytmusic-player-bar-height) - 24px);
+    box-sizing: border-box;
+    grid-template: "art info controls actions extras" minmax(0, 1fr) "art seek seek seek seek" 16px / var(--glassy-card-art) minmax(150px, 1fr) auto minmax(max-content, 1fr) auto !important;
+    gap: 0 12px !important;
+    align-items: center;
+    padding: 12px 16px !important;
+
+    & :is(.thumbnail-image-wrapper, .ytmusicTrackInfoThumbnailWrapper),
+    & :is(.thumbnail-image-wrapper img.image, .ytmusicTrackInfoThumbnail) {
       display: block !important;
-      flex: none;
-      width: min(100vh - 72px, 96px) !important;
-      height: min(100vh - 72px, 96px) !important;
+      grid-area: art;
+      width: var(--glassy-card-art) !important;
+      height: var(--glassy-card-art) !important;
+      margin: 0 !important;
       object-fit: cover;
     }
-    & > ytmusic-miniplayer .ytmusicTrackInfoContentInfoWrapper {
-      margin-left: 12px;
+    /* The bar's own image is only 60px */
+    & :is(.thumbnail-image-wrapper img.image, .ytmusicTrackInfoThumbnail) {
+      content: var(--blyrics-background-img);
+    }
+    & :is(.content-info-wrapper, .ytmusicTrackInfoContentInfoWrapper) {
+      grid-area: info;
+      width: auto !important;
+      max-width: none !important;
+      margin: 0 !important;
+    }
+    & :is(.title, .ytmusicTrackInfoTitle, .ytmusicTrackInfoTitle > span) {
+      font-size: clamp(16px, 9vh, 22px) !important;
+      line-height: 1.3 !important;
+    }
+    & :is(.byline-wrapper, .subtitle, .subtitle .byline, .ytmusicTrackInfoByline, .ytmusicTrackInfoBylineItem) {
+      font-size: clamp(13px, 6vh, 15px) !important;
+      line-height: 1.4 !important;
     }
   }
-}
-
-/* With enough width, show what the arrow's popup holds. ytmusic-miniplayer already does.
-   YTM sets the width of both sides from its script, but only at its own breakpoints: 936px and 1150px. */
-@media (min-width: 936px) and (max-width: 1149px) and (max-height: 260px) {
-  ytmusic-app-layout:not([player-fullscreened]) > ytmusic-player-bar {
-    & :is(.left-controls, .right-controls) {
+  ytmusic-app-layout[player-visible]:not([player-fullscreened]) > ytmusic-player-bar {
+    & .middle-controls {
+      display: contents !important;
+    }
+    & .middle-controls-buttons {
+      grid-area: actions;
+      justify-self: end;
+      margin: 0 !important;
+    }
+    & .left-controls {
+      grid-area: controls;
       width: auto !important;
     }
-    & .right-controls :is(.volume, .repeat, .shuffle) {
+    & .left-controls-buttons,
+    & .right-controls-buttons {
+      padding: 0 !important;
+    }
+    /* The buttons have 8px of padding of their own: line the last icon up with the seek bar */
+    & .right-controls {
+      grid-area: extras;
+      width: auto !important;
+      margin: 0 -8px 0 0 !important;
+    }
+    & .right-controls-buttons > :is(.volume, .repeat, .shuffle) {
       display: inline-block !important;
     }
-    & .volume-slider {
-      display: flex !important;
-      width: 88px;
-      opacity: 1 !important;
-      pointer-events: auto !important;
-    }
-    & :is(.expand-button, #expanding-menu) {
+    /* Nothing to open: the page behind has no room */
+    & :is(.expand-button, #expanding-menu, .toggle-player-page-button) {
       display: none !important;
     }
   }
+  /* YTM starts the slider 16px in, but gives it the full width */
+  ytmusic-app-layout[player-visible]:not([player-fullscreened]) > ytmusic-player-bar > #progress-bar.ytmusic-player-bar {
+    grid-area: seek;
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    margin-left: -16px;
+    transform: none !important;
+  }
+  ytmusic-app-layout[player-visible]:not([player-fullscreened]) > ytmusic-miniplayer > .ytMusicMiniPlayerProgressBarWrapper {
+    grid-area: seek;
+    position: relative !important;
+    inset: auto !important;
+  }
+  ytmusic-app-layout[player-visible]:not([player-fullscreened]) > ytmusic-miniplayer {
+    & :is(.ytMusicMiniPlayerLeftSection, .ytMusicMiniPlayerTrackInfo) {
+      display: contents !important;
+    }
+    & .ytMusicMiniPlayerMiddleSection {
+      grid-area: controls;
+    }
+    & .ytmusicPlayerControlsMainControls {
+      gap: 4px !important;
+    }
+    & .ytMusicMiniPlayerRightSection {
+      grid-area: extras;
+      padding: 0 !important;
+    }
+  }
 }
+/* High enough for a card: the seek bar goes between title and controls */
+@media (min-width: 616px) and (min-height: 176px) and (max-height: 260px) {
+  ytmusic-app-layout[player-visible]:not([player-fullscreened]) > [slot="player-bar"] {
+    --glassy-card-art: calc(var(--ytmusic-player-bar-height) - 16px);
+    grid-template: "art info actions" minmax(0, 1fr) "art seek seek" 20px "art controls extras" 44px / var(--glassy-card-art) minmax(0, 1fr) auto !important;
+    column-gap: 16px !important;
+    padding: 0 16px 16px !important;
 
+    & :is(.left-controls, .ytMusicMiniPlayerMiddleSection) {
+      justify-self: start;
+      margin-left: -8px;
+    }
+    & :is(.middle-controls-buttons, .right-controls, .ytMusicMiniPlayerRightSection) {
+      justify-self: end;
+      margin-right: -8px !important;
+    }
+    & .time-info {
+      display: block !important;
+    }
+  }
+}
+@media (min-width: 760px) and (min-height: 176px) and (max-height: 260px), (min-width: 936px) and (max-height: 260px) {
+  ytmusic-app-layout:not([player-fullscreened]) > ytmusic-player-bar .volume-slider {
+    display: flex !important;
+    width: 88px;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+}
 /* As a strip: the bar fills the window and the title bar shows on hover */
-@media (min-width: 616px) and (max-height: 119px) {
+@media (min-width: 616px) and (max-height: 135px) {
   html:not(:hover) #ytmd-title-bar-main-panel,
   html:not(:hover) #ytmd-title-bar-main-panel ~ [data-fullscreen] {
     opacity: 0;
   }
   ytmusic-app-layout[player-visible]:not([player-fullscreened]) {
     --ytmusic-player-bar-height: 100vh !important;
-
-    & > [slot="player-bar"] :is(.thumbnail-image-wrapper, .ytmusicTrackInfoThumbnailWrapper),
-    & > [slot="player-bar"] :is(.thumbnail-image-wrapper img.image, .ytmusicTrackInfoThumbnail) {
-      width: calc(100vh - 24px) !important;
-      height: calc(100vh - 24px) !important;
-    }
+  }
+}
+@media (min-width: 616px) and (max-height: 99px) {
+  ytmusic-app-layout[player-visible]:not([player-fullscreened]) > [slot="player-bar"] {
+    --glassy-card-art: calc(100vh - 16px);
+    padding-block: 8px !important;
   }
 }
 
 /* Keep only the close button of the title bar, and the title clear of it */
-@media (max-width: 615px) and (max-height: 200px), (max-width: 299px), (min-width: 616px) and (max-height: 119px) {
+@media (max-width: 615px) and (max-height: 200px), (max-width: 299px), (min-width: 616px) and (max-height: 135px) {
   html:not([data-os="Windows"], [data-os="Macintosh"]) #ytmd-title-bar-main-panel,
   #ytmd-title-bar-main-panel ~ [data-fullscreen] button:not(:last-child) {
     display: none !important;
@@ -4098,12 +4190,6 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
 @media (max-width: 615px) and (max-height: 200px) and (min-aspect-ratio: 3/2) {
   ytmusic-player-controls .title {
     margin-right: 18px !important;
-  }
-}
-@media (min-width: 616px) and (max-height: 99px) {
-  ytmusic-app-layout[player-visible]:not([player-fullscreened]) > [slot="player-bar"] {
-    box-sizing: border-box;
-    padding-right: 32px !important;
   }
 }
 `;
