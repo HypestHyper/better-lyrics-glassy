@@ -3156,7 +3156,10 @@ ytmusic-app-layout:not([player-page-open]) > ytmusic-nav-bar.glassy-nav-hidden {
 
 /* Popup of the arrow (volume, repeat, shuffle): float it above the bar instead of covering the song menu */
 ytmusic-player-bar #expanding-menu {
-  inset: auto 12px calc(100% + 8px) auto !important;
+  /* In lower windows the bar is the whole window, with nothing above it */
+  @media (min-height: 261px) {
+    inset: auto 12px calc(100% + 8px) auto !important;
+  }
   padding: 6px 12px !important;
   border-radius: 14px !important;
   background: rgba(20, 20, 24, 0.45) !important;
