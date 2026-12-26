@@ -4040,6 +4040,28 @@ ytmusic-player-page[is-mweb-modernization-enabled]:not([player-fullscreened], [i
   }
 }
 
+/* With enough width, show what the arrow's popup holds. ytmusic-miniplayer already does.
+   YTM sets the width of both sides from its script, but only at its own breakpoints: 936px and 1150px. */
+@media (min-width: 936px) and (max-width: 1149px) and (max-height: 260px) {
+  ytmusic-app-layout:not([player-fullscreened]) > ytmusic-player-bar {
+    & :is(.left-controls, .right-controls) {
+      width: auto !important;
+    }
+    & .right-controls :is(.volume, .repeat, .shuffle) {
+      display: inline-block !important;
+    }
+    & .volume-slider {
+      display: flex !important;
+      width: 88px;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
+    & :is(.expand-button, #expanding-menu) {
+      display: none !important;
+    }
+  }
+}
+
 /* As a strip: the bar fills the window and the title bar shows on hover */
 @media (min-width: 616px) and (max-height: 119px) {
   html:not(:hover) #ytmd-title-bar-main-panel,
