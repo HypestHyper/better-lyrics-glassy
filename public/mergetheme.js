@@ -3339,8 +3339,8 @@ ytmusic-carousel-shelf-renderer:not(ytmusic-player-page *, ytmusic-two-column-br
   }
 }
 
-/* Library and Downloads are plain headings in line with the chips and covers, and scroll with the page */
-ytmusic-browse-response ytmusic-tabs#tabs {
+/* The tabs in Library and in search are plain headings in line with the chips and covers, and scroll with the page */
+ytmusic-tabs#tabs {
   position: static !important;
   width: var(--ytmusic-content-width) !important;
   margin: 16px auto 0 !important;
